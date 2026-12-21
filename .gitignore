@@ -1,0 +1,30 @@
+﻿# NestJS build
+/dist
+/node_modules
+/build
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+
+# tests/coverage
+/coverage
+/.nyc_output
+
+# temp
+*.tsbuildinfo
