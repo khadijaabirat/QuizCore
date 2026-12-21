@@ -1,126 +1,139 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# QuizCore
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST de gestion des évaluations pédagogiques (projet EdTech).  
+QuizCore permet aux formateurs de gérer des classes, inviter des apprenants, créer des quiz (QCM + réponses libres), et aux apprenants de passer les quiz et consulter leurs résultats.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+> Première phase : backend uniquement (NestJS / TypeScript), API REST sécurisée.
 
-## Description
+## Contexte (brief)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Travail individuel — 35 h (5 jours)
+- Assignation : 21/12/2026
+- Deadline : 25/12/2026 à 23:59
+- Livrables : dépôt GitHub, planification Jira, diagramme UML, API NestJS documentée
 
-## Project setup
+## Stack technique
 
-```bash
-$ npm install
-```
+- **Node.js** + **TypeScript**
+- **NestJS** (architecture modulaire, controllers/services/providers, DI)
+- **MongoDB** + **Mongoose** (prévu pour la persistance)
+- **JWT** (authentification, prévu)
+- **class-validator / ValidationPipe** (validation DTO, prévu)
+- **Swagger / OpenAPI** (documentation API, prévu)
+- **Vitest** (tests unitaires / e2e)
 
-## Compile and run the project
+## Prérequis
+
+- Node.js (recommandé : v20+)
+- npm
+- MongoDB (local ou distant)
+
+## Installation
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+## Configuration
+
+1. Copier le fichier d'exemple d'environnement :
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+Sous PowerShell :
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```powershell
+Copy-Item .env.example .env
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+2. Renseigner les variables dans `.env` :
+
+| Variable | Description | Exemple |
+|---|---|---|
+| `PORT` | Port HTTP du serveur | `3000` |
+| `MONGO_URI` | URI de connexion MongoDB | `mongodb://localhost:27017/quizcore` |
+| `JWT_SECRET` | Secret de signature JWT | `une_chaine_longue_et_aleatoire` |
+| `JWT_EXPIRES_IN` | Durée de validité du token | `1d` |
+| `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET` | (Optionnel) Télémétrie NestJS Observe | voir `AGENTS.md` |
+
+> Ne jamais commiter le fichier `.env` (secrets).
+
+## Lancement
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# développement (watch)
+npm run start:dev
+
+# développement
+npm run start
+
+# production (après build)
+npm run build
+npm run start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+L'API écoute par défaut sur `http://localhost:3000` (ou `PORT`).
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+## Tests
 
 ```bash
-$ npx @nestjs/observe link
+# tests unitaires
+npm run test
+
+# tests e2e
+npm run test:e2e
+
+# couverture
+npm run test:cov
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+## Scripts utiles
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+- `npm run lint` — lint (oxlint)
+- `npm run format` — formatage Prettier
+- `npm run build` — compilation TypeScript
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+## Architecture (prévue)
 
-## Resources
+Organisation modulaire NestJS (responsabilités séparées) :
 
-Check out a few resources that may come in handy when working with NestJS:
+- `AuthModule` / `UsersModule` : inscription, connexion JWT, profil, rôles
+- `ClassesModule` : classes et membres
+- `InvitationsModule` : invitations internes (en attente / acceptée / refusée)
+- `QuizzesModule` / `QuestionsModule` : quiz, questions QCM/Explain, publication
+- `AttemptsModule` : tentatives et soumission des réponses
+- `GradingModule` : correction automatique QCM, notation Explain, calcul du score final
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Structure actuelle (scaffold) :
 
-## Support
+```text
+src/
+  main.ts
+  app.module.ts
+  app.controller.ts
+  app.service.ts
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Documentation API (Swagger)
 
-## Stay in touch
+La documentation OpenAPI/Swagger sera exposée une fois le module Swagger configuré (ex. `/api/docs`).  
+Les endpoints principaux à couvrir : authentification, classes, invitations, quiz/questions, tentatives, correction/résultats.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Modélisation
 
-## License
+- Diagramme de classes UML : `quiz.drawio` (à la racine du dépôt)
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Règles métier clés (rappel)
+
+- 2 rôles : **Formateur** et **Apprenant** (email unique, mot de passe haché)
+- Invitations internes uniquement (pas d'email/lien externe) ; 1 invitation en attente max par couple classe/apprenant ; pas de doublon d'inscription
+- Quiz : brouillon/publié/clôturé ; au moins 1 question valide avant publication ; contenu figé après publication
+- QCM : correction automatique, score exact (ensemble exact, pas de point partiel)
+- Questions Explain : correction manuelle par le formateur (note dans le barème + commentaire optionnel)
+- Tentative unique par apprenant et par quiz ; résultats visibles après correction complète
+
+## Auteur
+
+- Khadija Abirat
