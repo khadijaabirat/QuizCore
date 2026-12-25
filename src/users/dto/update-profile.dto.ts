@@ -1,7 +1,9 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsNotEmpty } from 'class-validator';
 
 export class UpdateProfileDto {
-  @IsOptional()        
+  @ApiProperty({ description: 'Nouveau nom', example: 'Khadija Modifiée', required: false })
+  @IsOptional()
   @IsNotEmpty()
   name?: string;
 }
