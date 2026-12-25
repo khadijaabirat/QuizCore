@@ -37,6 +37,10 @@ export class Question {
   @Prop({ type: [ChoixSchema], default: [] })
   choix: Choix[];
 
+  // QCM uniquement : true = une seule bonne réponse autorisée
+  @Prop({ default: false })
+  choixUnique: boolean;
+
   // Explain uniquement (facultatif)
   @Prop({ trim: true })
   consigneCorrection?: string;
