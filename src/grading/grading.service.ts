@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -137,6 +138,108 @@ export class GradingService {
       totalObtenus,
       totalMax,
       resultats,
+    };
+  }
+
+  // QUIZ-49 : le formateur note une réponse Explain (0..barème + commentaire optionnel).
+  // Quand TOUTES les questions de l'essai sont corrigées, on calcule le score final
+  // et on passe la tentative en "terminee".
+  async noterExplain(
+    attemptId: string,
+    questionId: string,
+    pointsObtenus: number,
+    commentaire: string | undefined,
+    formateur: AuthUser,
+  ) {
+    // 1) La tentative existe
+    const attempt = await this.attemptModel.findById(attemptId).exec();
+    if (!attempt) {
+      throw new NotFoundException('Tentative introuvable');
+    }
+
+    // 2) Le formateur est propriétaire de la classe du quiz (QUIZ-20)
+    const quiz = await this.quizzesService.findOneMine(
+      attempt.quiz.toString(),
+      formateur,
+    );
+
+    // 3) La question existe, est de type "explain" et appartient à ce quiz
+    const question = await this.questionModel.findById(questionId).exec();
+    if (!question) {
+      throw new NotFoundException('Question introuvable');
+    }
+    if (question.quiz.toString() !== quiz._id.toString()) {
+      throw new BadRequestException('Cette question n\'appartient pas à ce quiz');
+    }
+    if (question.type !== 'explain') {
+      throw new BadRequestException('Cette question n\'est pas de type Explain');
+    }
+
+    // 4) La note doit être comprise entre 0 et le barème de la question
+    if (pointsObtenus < 0 || pointsObtenus > question.points) {
+      throw new BadRequestException(
+        `La note doit être comprise entre 0 et ${question.points}`,
+      );
+    }
+
+    // 5) Persister/mettre à jour le résultat de cette question Explain
+    await this.resultatModel.findOneAndUpdate(
+      { attempt: attempt._id, question: question._id },
+      {
+        attempt: attempt._id,
+        question: question._id,
+        type: 'explain',
+        pointsObtenus,
+        pointsMax: question.points,
+        bon: pointsObtenus === question.points,
+        reponseEleve: undefined, // pas de réponse brute stockée ici (déjà dans Attempt)
+        commentaire,
+      },
+      { upsert: true, new: true },
+    );
+
+    // 6) Vérifier si TOUTES les questions du quiz ont maintenant un résultat
+    const nbQuestions = await this.questionModel
+      .countDocuments({ quiz: quiz._id })
+      .exec();
+    const nbResultats = await this.resultatModel
+      .countDocuments({ attempt: attempt._id })
+      .exec();
+
+    let terminee = false;
+    let totalObtenus = 0;
+    let totalMax = 0;
+    let pourcentage = 0;
+
+    if (nbResultats >= nbQuestions) {
+      // Toutes les questions sont corrigées → score final
+      const resultats = await this.resultatModel
+        .find({ attempt: attempt._id })
+        .exec();
+      totalObtenus = resultats.reduce((s, r) => s + r.pointsObtenus, 0);
+      totalMax = resultats.reduce((s, r) => s + r.pointsMax, 0);
+      pourcentage = totalMax > 0 ? Math.round((totalObtenus / totalMax) * 100) : 0;
+
+      // Marquer la tentative comme terminée (score final disponible)
+      attempt.statut = 'terminee';
+      await attempt.save();
+      terminee = true;
+    }
+
+    return {
+      attemptId: attempt._id,
+      questionId: question._id,
+      type: 'explain',
+      pointsObtenus,
+      pointsMax: question.points,
+      commentaire,
+      terminee,
+      ...(terminee && {
+        totalObtenus,
+        totalMax,
+        pourcentage,
+        message: 'Tentative terminée : score final calculé.',
+      }),
     };
   }
 }
