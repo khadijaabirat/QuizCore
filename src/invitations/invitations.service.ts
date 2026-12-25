@@ -60,20 +60,26 @@ export class InvitationsService {
     });
   }
 
-  // POST /invitations/:id/accepter : l'apprenant accepte SON invitation
-  async accept(id: string, apprenant: AuthUser) {
+  // Contrôles communs accepter/refuser : mon invitation, encore en attente
+  private async findMyPendingInvitation(id: string, apprenant: AuthUser) {
     const invitation = await this.invitationModel.findById(id).exec();
     if (!invitation) {
       throw new NotFoundException('Invitation introuvable');
     }
 
-    // Seul le destinataire peut accepter (propriété de la ressource)
+    // Seul le destinataire peut répondre (propriété de la ressource)
     assertIsOwner(invitation.apprenant.toString(), apprenant);
 
-    // On ne peut accepter qu'une invitation encore "en_attente"
     if (invitation.statut !== 'en_attente') {
       throw new ConflictException('Cette invitation a déjà été traitée');
     }
+
+    return invitation;
+  }
+
+  // POST /invitations/:id/accepter : l'apprenant accepte SON invitation
+  async accept(id: string, apprenant: AuthUser) {
+    const invitation = await this.findMyPendingInvitation(id, apprenant);
 
     // Inscrire l'apprenant dans la classe (sans doublon, voir ClassesService)
     await this.classesService.addMember(
@@ -82,6 +88,15 @@ export class InvitationsService {
     );
 
     invitation.statut = 'acceptee';
+    await invitation.save();
+    return invitation;
+  }
+
+  // POST /invitations/:id/refuser : statut seulement, AUCUNE inscription
+  async refuse(id: string, apprenant: AuthUser) {
+    const invitation = await this.findMyPendingInvitation(id, apprenant);
+
+    invitation.statut = 'refusee';
     await invitation.save();
     return invitation;
   }

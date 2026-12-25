@@ -32,6 +32,16 @@ export class InvitationsController {
     return this.invitationsService.accept(id, user);
   }
 
+  // POST /invitations/:id/refuser  (apprenant destinataire uniquement)
+  @Post(':id/refuser')
+  @Roles('apprenant')
+  async refuse(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.invitationsService.refuse(id, user);
+  }
+
   // GET /invitations/envoyees  (formateur : invitations que j'ai envoyées)
   @Get('envoyees')
   @Roles('formateur')
