@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { InvitationsService } from './invitations.service.js';
 import { CreateInvitationDto } from './dto/create-invitation.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -20,6 +20,16 @@ export class InvitationsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.invitationsService.create(dto, user);
+  }
+
+  // POST /invitations/:id/accepter  (apprenant destinataire uniquement)
+  @Post(':id/accepter')
+  @Roles('apprenant')
+  async accept(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.invitationsService.accept(id, user);
   }
 
   // GET /invitations/envoyees  (formateur : invitations que j'ai envoyées)

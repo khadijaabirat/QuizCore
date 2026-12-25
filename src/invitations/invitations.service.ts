@@ -11,6 +11,7 @@ import { CreateInvitationDto } from './dto/create-invitation.dto.js';
 import { ClassesService } from '../classes/classes.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthUser } from '../auth/guards/jwt-auth.guard.js';
+import { assertIsOwner } from '../common/ownership/ownership.util.js';
 
 @Injectable()
 export class InvitationsService {
@@ -57,6 +58,32 @@ export class InvitationsService {
       apprenant: apprenant._id,
       statut: 'en_attente',
     });
+  }
+
+  // POST /invitations/:id/accepter : l'apprenant accepte SON invitation
+  async accept(id: string, apprenant: AuthUser) {
+    const invitation = await this.invitationModel.findById(id).exec();
+    if (!invitation) {
+      throw new NotFoundException('Invitation introuvable');
+    }
+
+    // Seul le destinataire peut accepter (propriété de la ressource)
+    assertIsOwner(invitation.apprenant.toString(), apprenant);
+
+    // On ne peut accepter qu'une invitation encore "en_attente"
+    if (invitation.statut !== 'en_attente') {
+      throw new ConflictException('Cette invitation a déjà été traitée');
+    }
+
+    // Inscrire l'apprenant dans la classe (sans doublon, voir ClassesService)
+    await this.classesService.addMember(
+      invitation.classe.toString(),
+      apprenant.id,
+    );
+
+    invitation.statut = 'acceptee';
+    await invitation.save();
+    return invitation;
   }
 
   // GET /invitations/envoyees : invitations de MES classes uniquement
