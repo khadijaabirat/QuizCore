@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { HydratedDocument, Model } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User } from './schemas/user.schema.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -12,13 +12,15 @@ export class UsersService {
     private readonly userModel: Model<User>,
   ) {}
 
-  // 1) On cherche si l'email existe déjà
-  async findByEmail(email: string): Promise<User | null> {
+   async findByEmail(email: string): Promise<HydratedDocument<User> | null> {
     return this.userModel.findOne({ email: email.toLowerCase() }).exec();
   }
 
-  // 2) On crée l'utilisateur (mot de passe haché)
-  async createUser(dto: CreateUserDto) {
+  async findById(id: string): Promise<HydratedDocument<User> | null> {
+    return this.userModel.findById(id).exec();
+  }
+
+   async createUser(dto: CreateUserDto) {
     const email = dto.email.toLowerCase();
 
     const dejaExistant = await this.findByEmail(email);
@@ -35,8 +37,7 @@ export class UsersService {
       role: dto.role,
     });
 
-    // 3) On ne renvoie JAMAIS le mot de passe
-    const result = user.toObject() as unknown as Record<string, unknown>;
+     const result = user.toObject() as unknown as Record<string, unknown>;
     delete result.password;
     return result;
   }
