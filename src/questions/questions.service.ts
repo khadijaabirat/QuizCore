@@ -21,12 +21,12 @@ export class QuestionsService {
     private readonly quizzesService: QuizzesService,
   ) {}
 
-  // Le quiz doit être à moi ET encore en brouillon pour modifier ses questions
+  // QUIZ-41 : après publication (ou clôture), le quiz est figé → pas de modification de questions
   private async findMyBrouillonQuiz(quizId: string, formateur: AuthUser) {
     const quiz = await this.quizzesService.findOneMine(quizId, formateur);
     if (quiz.statut !== 'brouillon') {
       throw new ConflictException(
-        'Les questions ne sont modifiables que sur un quiz brouillon',
+        'Ce quiz est publié ou clôturé : ses questions ne peuvent plus être modifiées',
       );
     }
     return quiz;

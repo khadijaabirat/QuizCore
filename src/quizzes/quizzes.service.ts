@@ -67,13 +67,21 @@ export class QuizzesService {
     return quiz.populate('classe');
   }
 
+  // QUIZ-41 : après publication (ou clôture), le contenu du quiz est figé
+  // → impossible de modifier le titre/description ni les questions associées.
+  private async ensureBrouillon(id: string, formateur: AuthUser) {
+    const quiz = await this.findOneOwned(id, formateur);
+    if (quiz.statut !== 'brouillon') {
+      throw new ConflictException(
+        'Ce quiz est publié ou clôturé : son contenu ne peut plus être modifié',
+      );
+    }
+    return quiz;
+  }
+
   // PATCH /quizzes/:id : modifiable seulement en brouillon
   async updateMine(id: string, dto: UpdateQuizDto, formateur: AuthUser) {
-    const quiz = await this.findOneOwned(id, formateur);
-
-    if (quiz.statut !== 'brouillon') {
-      throw new ConflictException('Seul un quiz brouillon peut être modifié');
-    }
+    const quiz = await this.ensureBrouillon(id, formateur);
 
     if (dto.titre !== undefined) quiz.titre = dto.titre;
     if (dto.description !== undefined) quiz.description = dto.description;
