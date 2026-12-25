@@ -13,8 +13,7 @@ export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    // 1) Lire les rôles demandés par @Roles(...) (si aucune route n'en met, on laisse passer)
-    const roles = this.reflector.getAllAndOverride<UserRole[]>('roles', [
+     const roles = this.reflector.getAllAndOverride<UserRole[]>('roles', [
       context.getHandler(),
       context.getClass(),
     ]);
@@ -23,12 +22,10 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    // 2) Lire le rôle de l'utilisateur connecté (mis par JwtAuthGuard)
-    const request = context.switchToHttp().getRequest<{ user?: AuthUser }>();
+     const request = context.switchToHttp().getRequest<{ user?: AuthUser }>();
     const role = request.user?.role;
 
-    // 3) Si le rôle n'est pas autorisé -> 403
-    if (!role || !roles.includes(role)) {
+     if (!role || !roles.includes(role)) {
       throw new ForbiddenException('Accès réservé à : ' + roles.join(', '));
     }
 

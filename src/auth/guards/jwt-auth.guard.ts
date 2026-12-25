@@ -37,8 +37,7 @@ export class JwtAuthGuard implements CanActivate {
         role: UserRole;
       }>(token);
 
-      // On attache l'utilisateur connecté à la requête : request.user
-      request.user = { id: payload.sub, email: payload.email, role: payload.role };
+       request.user = { id: payload.sub, email: payload.email, role: payload.role };
       return true;
     } catch {
       throw new UnauthorizedException('Token invalide');

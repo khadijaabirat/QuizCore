@@ -1,10 +1,12 @@
-import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { JwtAuthGuard, AuthUser } from './guards/jwt-auth.guard.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import type { AuthUser } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { Roles } from './decorators/roles.decorator.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -27,7 +29,7 @@ export class AuthController {
   @Get('profile')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('formateur', 'apprenant')
-  async profile(@Request() req: { user: AuthUser }) {
-    return this.authService.getProfile(req.user.id);
+  async profile(@CurrentUser() user: AuthUser) {
+    return this.authService.getProfile(user.id);
   }
 }
