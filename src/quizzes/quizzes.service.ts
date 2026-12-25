@@ -6,6 +6,7 @@
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Quiz } from './schemas/quiz.schema.js';
+import { Question } from '../questions/schemas/question.schema.js';
 import { CreateQuizDto } from './dto/create-quiz.dto.js';
 import { UpdateQuizDto } from './dto/update-quiz.dto.js';
 import { ClassesService } from '../classes/classes.service.js';
@@ -17,6 +18,8 @@ export class QuizzesService {
   constructor(
     @InjectModel(Quiz.name)
     private readonly quizModel: Model<Quiz>,
+    @InjectModel(Question.name)
+    private readonly questionModel: Model<Question>,
     private readonly classesService: ClassesService,
   ) {}
 
@@ -86,6 +89,16 @@ export class QuizzesService {
 
     if (quiz.statut !== 'brouillon') {
       throw new ConflictException('Seul un quiz brouillon peut être publié');
+    }
+
+    // QUIZ-40 : au moins une question avant publication
+    const nbQuestions = await this.questionModel
+      .countDocuments({ quiz: quiz._id })
+      .exec();
+    if (nbQuestions === 0) {
+      throw new ConflictException(
+        'Impossible de publier : ce quiz ne contient aucune question',
+      );
     }
 
     quiz.statut = 'publie';

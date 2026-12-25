@@ -20,6 +20,6 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
   ],
   controllers: [QuestionsController],
   providers: [QuestionsService, JwtAuthGuard, RolesGuard],
-  exports: [QuestionsService],
+  exports: [QuestionsService, MongooseModule],
 })
 export class QuestionsModule {}
