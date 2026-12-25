@@ -58,4 +58,27 @@ export class InvitationsService {
       statut: 'en_attente',
     });
   }
+
+  // GET /invitations/envoyees : invitations de MES classes uniquement
+  async findEnvoyees(formateur: AuthUser) {
+    const mesClasses = await this.classesService.findMine(formateur);
+    const ids = mesClasses.map((c) => c._id);
+
+    return this.invitationModel
+      .find({ classe: { $in: ids } })
+      .populate('classe')
+      .populate({ path: 'apprenant', select: '-password' })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  // GET /invitations/recues : invitations reçues par l'apprenant connecté
+  async findRecues(apprenant: AuthUser) {
+    return this.invitationModel
+      .find({ apprenant: apprenant.id })
+      .populate('classe')
+      .populate({ path: 'apprenant', select: '-password' })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
 }

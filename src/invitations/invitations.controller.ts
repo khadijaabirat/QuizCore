@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { InvitationsService } from './invitations.service.js';
 import { CreateInvitationDto } from './dto/create-invitation.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -7,19 +7,32 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
-// Seul un formateur connecté peut envoyer des invitations
 @Controller('invitations')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('formateur')
 export class InvitationsController {
   constructor(private readonly invitationsService: InvitationsService) {}
 
-  // POST /invitations  { classeId, email }
+  // POST /invitations  (formateur uniquement : créer une invitation)
   @Post()
+  @Roles('formateur')
   async create(
     @Body() dto: CreateInvitationDto,
     @CurrentUser() user: AuthUser,
   ) {
     return this.invitationsService.create(dto, user);
+  }
+
+  // GET /invitations/envoyees  (formateur : invitations que j'ai envoyées)
+  @Get('envoyees')
+  @Roles('formateur')
+  async findEnvoyees(@CurrentUser() user: AuthUser) {
+    return this.invitationsService.findEnvoyees(user);
+  }
+
+  // GET /invitations/recues  (apprenant : invitations que j'ai reçues)
+  @Get('recues')
+  @Roles('apprenant')
+  async findRecues(@CurrentUser() user: AuthUser) {
+    return this.invitationsService.findRecues(user);
   }
 }
