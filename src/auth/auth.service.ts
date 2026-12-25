@@ -38,22 +38,9 @@ export class AuthService {
     return { access_token: token, user: result };
   }
 
-  // Profil (QUIZ-17) : on lit le token "Bearer ..."
-  async getProfileFromToken(authHeader: string | undefined) {
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Token manquant');
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-
-    let payload: { sub: string };
-    try {
-      payload = await this.jwtService.verifyAsync<{ sub: string }>(token);
-    } catch {
-      throw new UnauthorizedException('Token invalide');
-    }
-
-    const user = await this.usersService.findById(payload.sub);
+  // Profil (QUIZ-17/19) : l'id vient du JwtAuthGuard (request.user.id)
+  async getProfile(userId: string) {
+    const user = await this.usersService.findById(userId);
     if (!user) {
       throw new UnauthorizedException('Utilisateur introuvable');
     }
