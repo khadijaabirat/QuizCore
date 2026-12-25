@@ -8,6 +8,7 @@ import { QuizzesModule } from './quizzes/quizzes.module.js';
 import { QuestionsModule } from './questions/questions.module.js';
 import { AttemptsModule } from './attempts/attempts.module.js';
 import { GradingModule } from './grading/grading.module.js';
+import { SeedModule } from './seed/seed.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { GradingModule } from './grading/grading.module.js';
     QuestionsModule,
     AttemptsModule,
     GradingModule,
+    SeedModule,
   ],
 })
 export class AppModule {}
